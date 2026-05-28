@@ -7,6 +7,57 @@
 	margin-bottom: 22px;
 }
 
+.ai-model-changer-missing-plugin {
+	align-items: flex-start;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #dba617;
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+	display: flex;
+	gap: 16px;
+	margin-top: 18px;
+	max-width: 760px;
+	padding: 22px 24px;
+}
+
+.ai-model-changer-missing-plugin__icon {
+	align-items: center;
+	background: #fcf9e8;
+	border-radius: 6px;
+	color: #996800;
+	display: inline-flex;
+	flex: 0 0 40px;
+	height: 40px;
+	justify-content: center;
+}
+
+.ai-model-changer-missing-plugin__icon .dashicons {
+	font-size: 24px;
+	height: 24px;
+	width: 24px;
+}
+
+.ai-model-changer-missing-plugin__content h2 {
+	font-size: 18px;
+	line-height: 1.3;
+	margin: 0 0 10px;
+}
+
+.ai-model-changer-missing-plugin__content p {
+	color: #50575e;
+	margin: 0 0 12px;
+}
+
+.ai-model-changer-missing-plugin__content ol {
+	color: #50575e;
+	margin: 0 0 16px 20px;
+}
+
+.ai-model-changer-missing-plugin__actions {
+	margin: 0;
+}
+
 .ai-model-changer-cards {
 	display: grid;
 	gap: 18px;

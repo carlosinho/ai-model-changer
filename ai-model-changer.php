@@ -21,6 +21,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const AI_MODEL_CHANGER_OPTION = 'ai_model_changer_models';
 
+/** Main WordPress AI plugin bootstrap file relative to wp-content/plugins. */
+const AI_MODEL_CHANGER_AI_PLUGIN_FILE = 'ai/ai.php';
+
+/**
+ * Whether the main WordPress AI plugin is active.
+ */
+function ai_model_changer_is_ai_plugin_active(): bool {
+	if ( ! function_exists( 'is_plugin_active' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+
+	return is_plugin_active( AI_MODEL_CHANGER_AI_PLUGIN_FILE );
+}
+
 /**
  * Returns the supported model preference categories.
  *
@@ -114,6 +128,10 @@ function ai_model_changer_get_option(): array {
  * Registers the plugin setting.
  */
 function ai_model_changer_register_settings(): void {
+	if ( ! ai_model_changer_is_ai_plugin_active() ) {
+		return;
+	}
+
 	register_setting(
 		'ai_model_changer',
 		AI_MODEL_CHANGER_OPTION,
@@ -155,7 +173,7 @@ function ai_model_changer_enqueue_admin_assets( string $hook_suffix ): void {
 		'ai-model-changer-admin',
 		plugin_dir_url( __FILE__ ) . 'assets/admin.css',
 		array( 'dashicons' ),
-		'0.1.1'
+		'0.1.2'
 	);
 }
 add_action( 'admin_enqueue_scripts', 'ai_model_changer_enqueue_admin_assets' );
@@ -245,26 +263,36 @@ function ai_model_changer_apply_override( array $models, string $category_id ): 
 	return $filtered_models;
 }
 
-add_filter(
-	'wpai_preferred_text_models',
-	static function ( array $models ): array {
-		return ai_model_changer_apply_override( $models, 'text' );
+/**
+ * Registers preferred-model filters when the main AI plugin is active.
+ */
+function ai_model_changer_register_filters(): void {
+	if ( ! ai_model_changer_is_ai_plugin_active() ) {
+		return;
 	}
-);
 
-add_filter(
-	'wpai_preferred_image_models',
-	static function ( array $models ): array {
-		return ai_model_changer_apply_override( $models, 'image' );
-	}
-);
+	add_filter(
+		'wpai_preferred_text_models',
+		static function ( array $models ): array {
+			return ai_model_changer_apply_override( $models, 'text' );
+		}
+	);
 
-add_filter(
-	'wpai_preferred_vision_models',
-	static function ( array $models ): array {
-		return ai_model_changer_apply_override( $models, 'vision' );
-	}
-);
+	add_filter(
+		'wpai_preferred_image_models',
+		static function ( array $models ): array {
+			return ai_model_changer_apply_override( $models, 'image' );
+		}
+	);
+
+	add_filter(
+		'wpai_preferred_vision_models',
+		static function ( array $models ): array {
+			return ai_model_changer_apply_override( $models, 'vision' );
+		}
+	);
+}
+add_action( 'plugins_loaded', 'ai_model_changer_register_filters', 20 );
 
 /**
  * Renders one category row.
@@ -342,6 +370,60 @@ function ai_model_changer_render_category_row( string $category_id, array $categ
 }
 
 /**
+ * Renders the dependency notice when the main AI plugin is not active.
+ */
+function ai_model_changer_render_missing_ai_plugin_notice(): void {
+	$plugins_url = admin_url( 'plugins.php' );
+	$ai_plugin_url = 'https://wordpress.org/plugins/ai/';
+	?>
+	<div class="ai-model-changer-missing-plugin">
+		<div class="ai-model-changer-missing-plugin__icon" aria-hidden="true">
+			<span class="dashicons dashicons-warning"></span>
+		</div>
+		<div class="ai-model-changer-missing-plugin__content">
+			<h2><?php esc_html_e( 'WordPress AI plugin required', 'ai-model-changer' ); ?></h2>
+			<p>
+				<?php
+				printf(
+					wp_kses(
+						/* translators: %s: link to the main WordPress AI plugin on WordPress.org. */
+						__( 'AI Model Changer works with the main <a href="%s" target="_blank" rel="noopener">WordPress AI plugin</a>. Install and activate that plugin before choosing preferred models here.', 'ai-model-changer' ),
+						array(
+							'a' => array(
+								'href'   => array(),
+								'target' => array(),
+								'rel'    => array(),
+							),
+						)
+					),
+					esc_url( $ai_plugin_url )
+				);
+				?>
+			</p>
+			<ol>
+				<li>
+					<?php
+					echo wp_kses(
+						__( 'Install and activate the <strong>AI</strong> plugin.', 'ai-model-changer' ),
+						array(
+							'strong' => array(),
+						)
+					);
+					?>
+				</li>
+				<li><?php esc_html_e( 'Return to this page to choose preferred models for each category.', 'ai-model-changer' ); ?></li>
+			</ol>
+			<p class="ai-model-changer-missing-plugin__actions">
+				<a class="button button-primary" href="<?php echo esc_url( $plugins_url ); ?>">
+					<?php esc_html_e( 'Go to Plugins', 'ai-model-changer' ); ?>
+				</a>
+			</p>
+		</div>
+	</div>
+	<?php
+}
+
+/**
  * Renders the Settings page.
  */
 function ai_model_changer_render_page(): void {
@@ -349,29 +431,37 @@ function ai_model_changer_render_page(): void {
 		return;
 	}
 
-	$categories = ai_model_changer_get_categories();
-	$settings   = ai_model_changer_get_option();
+	$ai_plugin_active = ai_model_changer_is_ai_plugin_active();
 	?>
 	<div class="wrap">
 		<div class="ai-model-changer-page">
 			<h1><?php esc_html_e( 'AI Models', 'ai-model-changer' ); ?></h1>
-			<p>
-				<?php esc_html_e( 'Choose a preferred provider and model for each AI model category. Custom models are tried first, and the original AI plugin defaults remain available as fallbacks.', 'ai-model-changer' ); ?>
-			</p>
 
-			<form method="post" action="options.php">
-				<?php settings_fields( 'ai_model_changer' ); ?>
+			<?php if ( ! $ai_plugin_active ) : ?>
+				<?php ai_model_changer_render_missing_ai_plugin_notice(); ?>
+			<?php else : ?>
+				<?php
+				$categories = ai_model_changer_get_categories();
+				$settings   = ai_model_changer_get_option();
+				?>
+				<p>
+					<?php esc_html_e( 'Choose a preferred provider and model for each AI model category. Custom models are tried first, and the original AI plugin defaults remain available as fallbacks.', 'ai-model-changer' ); ?>
+				</p>
 
-				<div class="ai-model-changer-cards">
-					<?php
-					foreach ( $categories as $category_id => $category ) {
-						ai_model_changer_render_category_row( $category_id, $category, $settings );
-					}
-					?>
-				</div>
+				<form method="post" action="options.php">
+					<?php settings_fields( 'ai_model_changer' ); ?>
 
-				<?php submit_button(); ?>
-			</form>
+					<div class="ai-model-changer-cards">
+						<?php
+						foreach ( $categories as $category_id => $category ) {
+							ai_model_changer_render_category_row( $category_id, $category, $settings );
+						}
+						?>
+					</div>
+
+					<?php submit_button(); ?>
+				</form>
+			<?php endif; ?>
 		</div>
 	</div>
 	<?php
