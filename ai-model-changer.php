@@ -3,7 +3,7 @@
  * Plugin Name: AI Model Changer
  * Plugin URI: https://wpwork.shop/
  * Description: Adds a Settings page for overriding preferred AI models used by the WordPress AI plugin.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Author: Karol K
  * Author URI: https://wpwork.shop/
  * Requires at least: 6.5
@@ -141,6 +141,26 @@ function ai_model_changer_register_page(): void {
 add_action( 'admin_menu', 'ai_model_changer_register_page' );
 
 /**
+ * Enqueues admin assets for the plugin settings page.
+ *
+ * @param string $hook_suffix Current admin page hook suffix.
+ */
+function ai_model_changer_enqueue_admin_assets( string $hook_suffix ): void {
+	if ( 'settings_page_ai-model-changer' !== $hook_suffix ) {
+		return;
+	}
+
+	wp_enqueue_style( 'dashicons' );
+	wp_enqueue_style(
+		'ai-model-changer-admin',
+		plugin_dir_url( __FILE__ ) . 'assets/admin.css',
+		array( 'dashicons' ),
+		'0.1.1'
+	);
+}
+add_action( 'admin_enqueue_scripts', 'ai_model_changer_enqueue_admin_assets' );
+
+/**
  * Moves the AI Models page directly after the AI plugin's Settings page.
  */
 function ai_model_changer_reorder_settings_page(): void {
@@ -258,14 +278,20 @@ function ai_model_changer_render_category_row( string $category_id, array $categ
 	$provider  = isset( $settings[ $category_id ]['provider'] ) ? (string) $settings[ $category_id ]['provider'] : '';
 	$model     = isset( $settings[ $category_id ]['model'] ) ? (string) $settings[ $category_id ]['model'] : '';
 	$is_custom = '' !== $provider && '' !== $model;
+	$icons     = array(
+		'text'   => 'dashicons-format-chat',
+		'image'  => 'dashicons-format-image',
+		'vision' => 'dashicons-visibility',
+	);
 	?>
-	<tr>
-		<th scope="row">
-			<?php echo esc_html( $category['label'] ); ?>
-			<p class="description"><?php echo esc_html( $category['description'] ); ?></p>
-		</th>
-		<td>
-			<p>
+	<section class="ai-model-changer-card ai-model-changer-card--<?php echo esc_attr( $category_id ); ?>">
+		<header class="ai-model-changer-card__header">
+			<span class="ai-model-changer-card__icon dashicons <?php echo esc_attr( $icons[ $category_id ] ?? 'dashicons-admin-generic' ); ?>" aria-hidden="true"></span>
+			<div>
+				<h2><?php echo esc_html( $category['label'] ); ?></h2>
+				<p><?php echo esc_html( $category['description'] ); ?></p>
+			</div>
+			<span class="ai-model-changer-current">
 				<strong><?php esc_html_e( 'Current:', 'ai-model-changer' ); ?></strong>
 				<?php if ( $is_custom ) : ?>
 					<?php echo esc_html( $providers[ $provider ] ?? $provider ); ?> /
@@ -273,39 +299,45 @@ function ai_model_changer_render_category_row( string $category_id, array $categ
 				<?php else : ?>
 					<?php esc_html_e( 'Default', 'ai-model-changer' ); ?>
 				<?php endif; ?>
-			</p>
+			</span>
+		</header>
 
-			<label for="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-provider">
-				<?php esc_html_e( 'Provider', 'ai-model-changer' ); ?>
-			</label>
-			<select
-				id="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-provider"
-				name="<?php echo esc_attr( AI_MODEL_CHANGER_OPTION ); ?>[<?php echo esc_attr( $category_id ); ?>][provider]"
-			>
-				<option value=""><?php esc_html_e( 'Default', 'ai-model-changer' ); ?></option>
-				<?php foreach ( $providers as $provider_value => $provider_label ) : ?>
-					<option value="<?php echo esc_attr( $provider_value ); ?>" <?php selected( $provider, $provider_value ); ?>>
-						<?php echo esc_html( $provider_label ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
+		<div class="ai-model-changer-card__fields">
+			<div class="ai-model-changer-field">
+				<label for="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-provider">
+					<?php esc_html_e( 'Provider', 'ai-model-changer' ); ?>
+				</label>
+				<select
+					id="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-provider"
+					name="<?php echo esc_attr( AI_MODEL_CHANGER_OPTION ); ?>[<?php echo esc_attr( $category_id ); ?>][provider]"
+				>
+					<option value=""><?php esc_html_e( 'Default', 'ai-model-changer' ); ?></option>
+					<?php foreach ( $providers as $provider_value => $provider_label ) : ?>
+						<option value="<?php echo esc_attr( $provider_value ); ?>" <?php selected( $provider, $provider_value ); ?>>
+							<?php echo esc_html( $provider_label ); ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
 
-			<label for="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-model" style="margin-left: 1em;">
-				<?php esc_html_e( 'Model', 'ai-model-changer' ); ?>
-			</label>
-			<input
-				type="text"
-				id="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-model"
-				name="<?php echo esc_attr( AI_MODEL_CHANGER_OPTION ); ?>[<?php echo esc_attr( $category_id ); ?>][model]"
-				value="<?php echo esc_attr( $model ); ?>"
-				class="regular-text"
-				placeholder="<?php esc_attr_e( 'Default', 'ai-model-changer' ); ?>"
-			/>
-			<p class="description">
-				<?php esc_html_e( 'Leave either field empty to use the original default preference list.', 'ai-model-changer' ); ?>
-			</p>
-		</td>
-	</tr>
+			<div class="ai-model-changer-field">
+				<label for="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-model">
+					<?php esc_html_e( 'Model', 'ai-model-changer' ); ?>
+				</label>
+				<input
+					type="text"
+					id="ai-model-changer-<?php echo esc_attr( $category_id ); ?>-model"
+					name="<?php echo esc_attr( AI_MODEL_CHANGER_OPTION ); ?>[<?php echo esc_attr( $category_id ); ?>][model]"
+					value="<?php echo esc_attr( $model ); ?>"
+					class="regular-text"
+					placeholder="<?php esc_attr_e( 'Default', 'ai-model-changer' ); ?>"
+				/>
+			</div>
+		</div>
+		<p class="description">
+			<?php esc_html_e( 'Leave either field empty to use the original default preference list.', 'ai-model-changer' ); ?>
+		</p>
+	</section>
 	<?php
 }
 
@@ -321,26 +353,26 @@ function ai_model_changer_render_page(): void {
 	$settings   = ai_model_changer_get_option();
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'AI Models', 'ai-model-changer' ); ?></h1>
-		<p>
-			<?php esc_html_e( 'Choose a preferred provider and model for each AI model category. Custom models are tried first, and the original AI plugin defaults remain available as fallbacks.', 'ai-model-changer' ); ?>
-		</p>
+		<div class="ai-model-changer-page">
+			<h1><?php esc_html_e( 'AI Models', 'ai-model-changer' ); ?></h1>
+			<p>
+				<?php esc_html_e( 'Choose a preferred provider and model for each AI model category. Custom models are tried first, and the original AI plugin defaults remain available as fallbacks.', 'ai-model-changer' ); ?>
+			</p>
 
-		<form method="post" action="options.php">
-			<?php settings_fields( 'ai_model_changer' ); ?>
+			<form method="post" action="options.php">
+				<?php settings_fields( 'ai_model_changer' ); ?>
 
-			<table class="form-table" role="presentation">
-				<tbody>
+				<div class="ai-model-changer-cards">
 					<?php
 					foreach ( $categories as $category_id => $category ) {
 						ai_model_changer_render_category_row( $category_id, $category, $settings );
 					}
 					?>
-				</tbody>
-			</table>
+				</div>
 
-			<?php submit_button(); ?>
-		</form>
+				<?php submit_button(); ?>
+			</form>
+		</div>
 	</div>
 	<?php
 }

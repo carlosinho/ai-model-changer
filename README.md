@@ -18,14 +18,14 @@ If either the provider or model field is empty for a category, that category sta
 
 ## Main User Flow
 
-1. Install and activate the main WordPress AI plugin - `https://wordpress.org/plugins/ai/`.
-2. Install and activate `AI Model Changer`.
-3. Open `Settings -> AI Models`.
+1. Install and activate the main WordPress AI plugin - `https://wordpress.org/plugins/ai/`
+2. Install and activate `AI Model Changer`
+3. Open `Settings -> AI Models`
 4. For each category, either leave it on `Default` or choose:
    - Provider: `Anthropic`, `Google`, or `OpenAI`
-   - Model: the provider's model ID, such as `gpt-5.4-2026-03-05`
-5. Save changes.
-6. Run the relevant AI feature in the main AI plugin.
+   - Model: the provider's model ID, such as `gpt-5.4-2026-03-05` or `gpt-5.4-nano-2026-03-17`
+5. Save changes
+6. Run the relevant AI feature in the main AI plugin
 
 The saved model is tried first for its category. For example, a text-generation override affects text-based AI plugin features that use the shared preferred text model list, including Content Resizing.
 

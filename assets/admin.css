@@ -1,0 +1,132 @@
+.ai-model-changer-page {
+	max-width: 1200px;
+}
+
+.ai-model-changer-page > p {
+	color: #50575e;
+	margin-bottom: 22px;
+}
+
+.ai-model-changer-cards {
+	display: grid;
+	gap: 18px;
+	margin: 0 0 18px;
+}
+
+.ai-model-changer-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+	padding: 20px 24px 18px;
+}
+
+.ai-model-changer-card__header {
+	align-items: flex-start;
+	display: flex;
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.ai-model-changer-card__header h2 {
+	font-size: 20px;
+	line-height: 1.3;
+	margin: 0 0 8px;
+}
+
+.ai-model-changer-card__header p {
+	color: #50575e;
+	margin: 0;
+}
+
+.ai-model-changer-card__icon {
+	align-items: center;
+	border-radius: 6px;
+	display: inline-flex;
+	flex: 0 0 32px;
+	height: 32px;
+	justify-content: center;
+	margin-top: 1px;
+	width: 32px;
+}
+
+.ai-model-changer-card__icon::before {
+	font-size: 22px;
+	height: 22px;
+	width: 22px;
+}
+
+.ai-model-changer-card--text .ai-model-changer-card__icon {
+	background: #eef3ff;
+	color: #2563eb;
+}
+
+.ai-model-changer-card--image .ai-model-changer-card__icon {
+	background: #eefbf3;
+	color: #16a34a;
+}
+
+.ai-model-changer-card--vision .ai-model-changer-card__icon {
+	background: #faf0ff;
+	color: #9333ea;
+}
+
+.ai-model-changer-current {
+	background: #f6f7f7;
+	border-radius: 999px;
+	color: #3c434a;
+	display: inline-flex;
+	flex: 0 0 auto;
+	font-size: 12px;
+	gap: 6px;
+	line-height: 1.6;
+	margin-left: auto;
+	padding: 3px 10px;
+}
+
+.ai-model-changer-current code {
+	background: transparent;
+	font-size: inherit;
+	padding: 0;
+}
+
+.ai-model-changer-card__fields {
+	display: grid;
+	gap: 18px;
+	grid-template-columns: minmax(180px, 1fr) minmax(240px, 1fr);
+}
+
+.ai-model-changer-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+.ai-model-changer-field input,
+.ai-model-changer-field select {
+	max-width: none;
+	width: 100%;
+}
+
+.ai-model-changer-card > .description {
+	margin: 10px 0 0;
+}
+
+@media (max-width: 782px) {
+	.ai-model-changer-card__header,
+	.ai-model-changer-card__fields {
+		display: block;
+	}
+
+	.ai-model-changer-card__icon {
+		margin-bottom: 10px;
+	}
+
+	.ai-model-changer-current {
+		margin: 12px 0 0;
+	}
+
+	.ai-model-changer-field + .ai-model-changer-field {
+		margin-top: 14px;
+	}
+}

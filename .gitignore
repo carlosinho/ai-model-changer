@@ -1,3 +1,4 @@
 # Mac files
 .DS_Store
-.cursor/rules/my-wordpress-rules.mdc
+.cursor
+parent-docs
